@@ -307,18 +307,22 @@ public class Platform1 extends Activity {
     private static void pollTextInput() {
         if (hostActivity == null) return;
         if (textDialog != null && textDialog.isShowing()) return;
+
         String request = Platform2.pollTextRequest();
         if (request == null) return;
+
         String[] parts = request.split("\u0001", -1);
         if (parts.length < 4) return;
-        final String initial = parts[1];
 
+        final String initial = parts[1];
         final EditText input = new EditText(hostActivity);
+
         input.setSingleLine(true);
         input.setHint(parts[0]);
         input.setText(initial);
         input.setSelection(initial.length());
         input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+
         input.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -327,16 +331,17 @@ public class Platform1 extends Activity {
             }
         });
 
-        // Sin titulo ni botones: en horizontal el teclado ocupa casi toda la
-        // pantalla. El check del teclado confirma y Atras cancela.
-        final AlertDialog dialog = new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setView(input)
-                .create();
+        final AlertDialog dialog = new AlertDialog.Builder(
+                hostActivity,
+                android.R.style.Theme_DeviceDefault_Dialog_Alert
+        ).setView(input).create();
+
         dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
             public void onCancel(DialogInterface d) {
                 Platform2.submitText(initial, true);
             }
         });
+
         input.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -348,21 +353,35 @@ public class Platform1 extends Activity {
             }
         });
 
-        // dialogo normal de la app: queda encima de la ventana del juego y de
-        // sus paneles (el menu)
+        textDialog = dialog;
+        dialog.show();
+
         Window window = dialog.getWindow();
         if (window != null) {
             window.setGravity(Gravity.TOP);
-            // sin oscurecer: el filtro se ve en vivo detras del dialogo
             window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            window.setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE |
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            );
         }
-        textDialog = dialog;
-        dialog.show();
+
         input.requestFocus();
+        input.post(new Runnable() {
+            @Override
+            public void run() {
+                android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager)
+                    hostActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) {
+                    imm.showSoftInput(input,
+                        android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+                }
+            }
+        });
     }
 
-	public static void loadLib(Context context, String libraryName) {
+public static void loadLib(Context context, String libraryName) {
         try {
             System.loadLibrary("ReverseSigma");
             return;
