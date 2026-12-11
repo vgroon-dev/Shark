@@ -534,7 +534,7 @@ void BeginDraw() {
 						if (autoTrap) DrawAutoTrapSettings(calcResX * 300);
 						ImGui::EndTabItem();
                     }
-					if (ImGui::BeginTabItem(TL(S_TabGatoAuraX))) {
+					if (ImGui::BeginTabItem(TL(S_TabAura))) {
 						DrawGatoAuraXTab();
 						ImGui::EndTabItem();
 					}
