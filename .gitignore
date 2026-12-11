@@ -17,3 +17,7 @@ local.properties
 *.idsig
 *.keystore
 *.jks
+
+# Include Shark project and GitHub workflows
+!/Gatyo_Client_ImGui/
+!/.github/
